@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>회의록 — 마케팅팀 주간회의</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #0d1b2a 100%);
+      --card-bg: rgba(255,255,255,0.07);
+      --card-border: rgba(255,255,255,0.12);
+      --card-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      --text-primary: #e0e0e0;
+      --text-secondary: #a0a0b8;
+      --text-muted: #6a6a88;
+      --accent: #6c63ff;
+      --accent2: #4f8ef7;
+      --table-head: rgba(108,99,255,0.18);
+      --table-row-alt: rgba(255,255,255,0.03);
+      --table-border: rgba(255,255,255,0.08);
+      --badge-bg: rgba(108,99,255,0.2);
+      --badge-color: #a99cff;
+    }
+    [data-theme="light"] {
+      --bg-gradient: linear-gradient(135deg, #e8eaf6 0%, #f3e5f5 50%, #e3f2fd 100%);
+      --card-bg: rgba(255,255,255,0.78);
+      --card-border: rgba(255,255,255,0.95);
+      --card-shadow: 0 8px 32px rgba(100,100,180,0.15);
+      --text-primary: #1a1a2e;
+      --text-secondary: #444466;
+      --text-muted: #888899;
+      --accent: #6c63ff;
+      --accent2: #4f8ef7;
+      --table-head: rgba(108,99,255,0.10);
+      --table-row-alt: rgba(108,99,255,0.03);
+      --table-border: rgba(108,99,255,0.12);
+      --badge-bg: rgba(108,99,255,0.12);
+      --badge-color: #5244cc;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      color: var(--text-primary);
+      transition: background 0.4s;
+    }
+
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.2;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, #6c63ff, transparent);
+      top: -120px; left: -100px;
+    }
+    body::after {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, #4f8ef7, transparent);
+      bottom: -80px; right: -80px;
+    }
+
+    /* 상단 바 */
+    .tab-nav {
+      position: sticky; top: 53px; z-index: 99;
+      background: rgba(15,15,35,0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 0 32px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    [data-theme="light"] .tab-nav { background: rgba(232,234,246,0.9); }
+    .tab-nav::-webkit-scrollbar { display: none; }
+    .tab-nav a {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .tab-nav a:hover { color: var(--accent2); }
+    .tab-nav a.active { color: var(--accent2); border-bottom-color: var(--accent2); }
+
+    header {
+      position: sticky; top: 0; z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 32px;
+      background: rgba(15,15,35,0.6);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--card-border);
+    }
+    [data-theme="light"] header { background: rgba(232,234,246,0.7); }
+
+    .header-left { display: flex; align-items: center; gap: 16px; }
+    .header-left a {
+      color: var(--accent2);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .header-left a:hover { text-decoration: underline; }
+    .header-left h1 { font-size: 1.1rem; font-weight: 800; color: var(--text-primary); }
+
+    .header-right { display: flex; gap: 10px; align-items: center; }
+
+    .theme-toggle {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      border-radius: 50px;
+      padding: 7px 14px;
+      cursor: pointer;
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+    .theme-toggle:hover { transform: translateY(-1px); }
+
+    .print-btn {
+      background: linear-gradient(135deg, #6c63ff, #4f8ef7);
+      border: none;
+      border-radius: 50px;
+      padding: 7px 16px;
+      cursor: pointer;
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: all 0.2s;
+      box-shadow: 0 2px 12px rgba(108,99,255,0.35);
+    }
+    .print-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(108,99,255,0.5); }
+
+    /* 본문 */
+    .container {
+      position: relative; z-index: 1;
+      max-width: 860px;
+      margin: 36px auto;
+      padding: 0 24px 60px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 36px 40px;
+      box-shadow: var(--card-shadow);
+      margin-bottom: 20px;
+    }
+
+    /* 회의 기본 정보 */
+    .meeting-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 20px;
+      letter-spacing: -0.3px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .meta-item { }
+    .meta-item .label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    .meta-item .value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .attendee-list { display: flex; gap: 8px; flex-wrap: wrap; }
+    .attendee-chip {
+      background: var(--badge-bg);
+      color: var(--badge-color);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* 섹션 제목 */
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--card-border);
+    }
+
+    /* 논의 내용 요약 */
+    .summary-list { list-style: none; }
+    .summary-list li {
+      display: flex;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--table-border);
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    .summary-list li:last-child { border-bottom: none; }
+    .summary-list li::before {
+      content: '▸';
+      color: var(--accent);
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* 액션 아이템 */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    thead tr {
+      background: var(--table-head);
+    }
+    thead th {
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 700;
+      color: var(--badge-color);
+      font-size: 0.8rem;
+      letter-spacing: 0.3px;
+    }
+    thead th:first-child { border-radius: 10px 0 0 10px; }
+    thead th:last-child  { border-radius: 0 10px 10px 0; }
+    tbody tr {
+      border-bottom: 1px solid var(--table-border);
+      transition: background 0.15s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:nth-child(even) { background: var(--table-row-alt); }
+    tbody tr:hover { background: rgba(108,99,255,0.06); }
+    tbody td {
+      padding: 12px 16px;
+      color: var(--text-secondary);
+      vertical-align: middle;
+    }
+    .td-name {
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+    .td-due {
+      white-space: nowrap;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    /* 다음 회의 */
+    .next-meeting {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 24px;
+      background: linear-gradient(135deg, rgba(108,99,255,0.15), rgba(79,142,247,0.1));
+      border: 1px solid rgba(108,99,255,0.25);
+      border-radius: 14px;
+    }
+    .next-meeting .icon { font-size: 1.8rem; }
+    .next-meeting .info .label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; }
+    .next-meeting .info .date { font-size: 1.05rem; font-weight: 700; color: var(--text-primary); }
+
+    /* 인쇄 스타일 */
+    @media print {
+      body { background: #fff !important; color: #111 !important; }
+      body::before, body::after { display: none; }
+      header { position: static; background: #fff; border-bottom: 1px solid #ddd; }
+      .theme-toggle, .print-btn { display: none; }
+      .card {
+        background: #fff;
+        border: 1px solid #ddd;
+        box-shadow: none;
+        break-inside: avoid;
+        backdrop-filter: none;
+      }
+      .container { margin: 0; padding: 0 16px 24px; }
+      .meeting-title, .section-title, .td-name { color: #111; }
+      .summary-list li, tbody td { color: #333; }
+      .attendee-chip { background: #eee; color: #333; }
+      .next-meeting { background: #f5f5f5; border-color: #ccc; }
+      thead tr { background: #f0f0f0; }
+      thead th { color: #444; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <a href="dashboard.html">← 대시보드</a>
+    <h1>📋 회의록</h1>
+  </div>
+  <div class="header-right">
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">☀️ 라이트 모드</button>
+    <button class="print-btn" onclick="window.print()">🖨️ 인쇄</button>
+  </div>
+</header>
+<nav class="tab-nav">
+  <a href="dashboard.html">🤖 대시보드</a>
+  <a href="meeting-result.html" class="active">📝 회의록</a>
+  <a href="chart.html">📊 매출 현황</a>
+  <a href="diagram.svg">🔄 업무 프로세스</a>
+  <a href="report.html">🔍 사이트 분석</a>
+</nav>
+
+<div class="container">
+
+  <!-- 회의 기본 정보 -->
+  <div class="card">
+    <div class="meeting-title">마케팅팀 주간회의</div>
+    <div class="meta-grid">
+      <div class="meta-item">
+        <div class="label">📅 날짜</div>
+        <div class="value">2026년 3월 10일 (월)</div>
+      </div>
+      <div class="meta-item">
+        <div class="label">🏢 팀</div>
+        <div class="value">마케팅팀</div>
+      </div>
+      <div class="meta-item">
+        <div class="label">👥 참석자</div>
+        <div class="attendee-list">
+          <span class="attendee-chip">정팀장</span>
+          <span class="attendee-chip">이과장</span>
+          <span class="attendee-chip">김대리</span>
+          <span class="attendee-chip">박사원</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 논의 내용 요약 -->
+  <div class="card">
+    <div class="section-title">💬 논의 내용 요약</div>
+    <ul class="summary-list">
+      <li>SNS 광고 A/B 테스트에서 영상형(B안)이 이미지형(A안) 대비 클릭률 2.3배 높은 결과가 나와, B안을 기반으로 영상 광고 3개를 추가 제작하기로 결정하였다.</li>
+      <li>인플루언서 협업 제안서 3곳 중 1곳(푸드스타일리 김OO)에서 회신이 왔으며, 이과장이 금요일까지 미팅 일정을 잡기로 하였다.</li>
+      <li>4월 신제품 런칭에 맞춰 사전 티저 콘텐츠를 3월 넷째 주부터 시작하기로 결정하였다.</li>
+      <li>영상 제작비 추가 200만원 예산 조정 건을 요청할 예정이며, 다음 회의에서 3월 프로모션 기획안을 함께 검토한다.</li>
+    </ul>
+  </div>
+
+  <!-- 액션 아이템 -->
+  <div class="card">
+    <div class="section-title">✅ 액션 아이템</div>
+    <table>
+      <thead>
+        <tr>
+          <th>담당자</th>
+          <th>할 일</th>
+          <th>기한</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="td-name">박사원</td>
+          <td>B안 기반 영상 광고 3개 추가 제작</td>
+          <td class="td-due">3월 14일 (금)</td>
+        </tr>
+        <tr>
+          <td class="td-name">이과장</td>
+          <td>인플루언서(푸드스타일리 김OO) 미팅 일정 확정</td>
+          <td class="td-due">3월 14일 (금)</td>
+        </tr>
+        <tr>
+          <td class="td-name">김대리</td>
+          <td>3월 프로모션 기획안 초안 작성</td>
+          <td class="td-due">3월 12일 (수)</td>
+        </tr>
+        <tr>
+          <td class="td-name">박사원</td>
+          <td>경쟁사 C사 신규 캠페인 분석 보고서 작성</td>
+          <td class="td-due">3월 16일 (일)</td>
+        </tr>
+        <tr>
+          <td class="td-name">정팀장</td>
+          <td>영상 제작비 추가 200만원 예산 조정 요청</td>
+          <td class="td-due">3월 17일 (월) 회의 전</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 다음 회의 -->
+  <div class="card">
+    <div class="section-title">📌 다음 회의</div>
+    <div class="next-meeting">
+      <div class="icon">🗓️</div>
+      <div class="info">
+        <div class="label">다음 정기 회의</div>
+        <div class="date">2026년 3월 17일 (월) 오전 10:00 · 마케팅팀 주간회의</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const html = document.documentElement;
+  const btn = document.getElementById('themeBtn');
+
+  function applyTheme(theme) {
+    html.setAttribute('data-theme', theme);
+    btn.textContent = theme === 'dark' ? '☀️ 라이트 모드' : '🌙 다크 모드';
+  }
+
+  function toggleTheme() {
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('kim-secretary-theme', next);
+    applyTheme(next);
+  }
+
+  const saved = localStorage.getItem('kim-secretary-theme') || 'dark';
+  applyTheme(saved);
+</script>
+</body>
+</html>

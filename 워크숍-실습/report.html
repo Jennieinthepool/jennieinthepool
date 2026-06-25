@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SubTrackr 사이트 분석 리포트</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', 'Apple SD Gothic Neo', sans-serif;
+      background: #f4f6f9;
+      color: #1e2a3a;
+      padding: 0;
+      line-height: 1.7;
+    }
+    .tab-nav {
+      background: #fff;
+      border-bottom: 1px solid #eaecf0;
+      padding: 0 32px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .tab-nav::-webkit-scrollbar { display: none; }
+    .tab-nav a {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 16px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #6b7280;
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .tab-nav a:hover { color: #3b5bdb; background: #f4f6f9; border-radius: 6px 6px 0 0; }
+    .tab-nav a.active { color: #3b5bdb; border-bottom-color: #3b5bdb; }
+    .page-body { padding: 40px 24px; }
+
+    .report-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .report-header .badge {
+      display: inline-block;
+      background: #e8f0fe;
+      color: #3b5bdb;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+    .report-header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1e2a3a;
+      margin-bottom: 8px;
+    }
+    .report-header .url {
+      font-size: 14px;
+      color: #748394;
+    }
+    .report-header .url a {
+      color: #3b5bdb;
+      text-decoration: none;
+    }
+    .report-header .meta {
+      margin-top: 16px;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .report-header .meta span {
+      font-size: 13px;
+      color: #748394;
+      background: #fff;
+      padding: 4px 14px;
+      border-radius: 20px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .grid.wide {
+      grid-template-columns: 1fr;
+      max-width: 1200px;
+    }
+    .grid.two {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+      border: 1px solid #eef2f7;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .card-icon {
+      font-size: 20px;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1e2a3a;
+    }
+
+    /* 색상 테마 */
+    .theme-blue  .card-icon { background: #e8f0fe; }
+    .theme-green .card-icon { background: #e6fbf3; }
+    .theme-purple .card-icon { background: #f3e8ff; }
+    .theme-orange .card-icon { background: #fff4e6; }
+    .theme-red   .card-icon { background: #fff0f0; }
+    .theme-teal  .card-icon { background: #e0f7fa; }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #1e2a3a;
+      margin: 40px auto 16px;
+      max-width: 1200px;
+      padding-left: 4px;
+      border-left: 4px solid #3b5bdb;
+      padding-left: 12px;
+    }
+
+    /* 서비스 소개 */
+    .intro-card {
+      background: linear-gradient(135deg, #3b5bdb 0%, #5c7cfa 100%);
+      color: #fff;
+      grid-column: 1 / -1;
+    }
+    .intro-card h2 { color: #fff; }
+    .intro-card .desc { font-size: 15px; opacity: 0.92; margin-bottom: 16px; }
+    .intro-card .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .intro-card .tag {
+      background: rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* 수치 하이라이트 */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 4px;
+    }
+    .stat-item {
+      text-align: center;
+      padding: 12px 8px;
+      background: #f8faff;
+      border-radius: 10px;
+      border: 1px solid #e8f0fe;
+    }
+    .stat-item .val {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #3b5bdb;
+    }
+    .stat-item .lbl {
+      font-size: 11px;
+      color: #748394;
+      margin-top: 2px;
+    }
+
+    /* 기능 목록 */
+    .feature-list { list-style: none; }
+    .feature-list li {
+      display: flex;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 14px;
+      align-items: flex-start;
+    }
+    .feature-list li:last-child { border-bottom: none; }
+    .feature-list .icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+    .feature-list .name { font-weight: 600; color: #1e2a3a; }
+    .feature-list .desc { color: #748394; font-size: 13px; }
+
+    /* 네비 구조 */
+    .nav-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 14px;
+    }
+    .nav-row:last-child { border-bottom: none; }
+    .nav-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .nav-tag.primary { background: #e8f0fe; color: #3b5bdb; }
+    .nav-tag.secondary { background: #f3e8ff; color: #7c3aed; }
+    .nav-tag.cta { background: #e6fbf3; color: #1a7a4a; }
+
+    /* 잘한 점 / 개선점 */
+    .pros-cons-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .pros-card { border-top: 3px solid #22c55e; }
+    .cons-card { border-top: 3px solid #f59e0b; }
+
+    .eval-list { list-style: none; }
+    .eval-list li {
+      display: flex;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 14px;
+      align-items: flex-start;
+    }
+    .eval-list li:last-child { border-bottom: none; }
+    .eval-list .dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .pros-card .dot { background: #dcfce7; color: #16a34a; }
+    .cons-card .dot { background: #fef9c3; color: #b45309; }
+    .eval-list .text strong { display: block; font-weight: 600; color: #1e2a3a; margin-bottom: 2px; }
+    .eval-list .text span { color: #748394; font-size: 13px; }
+
+    /* 디자인 분석 */
+    .design-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 14px;
+    }
+    .design-row:last-child { border-bottom: none; }
+    .design-label { font-weight: 600; min-width: 80px; color: #3b5bdb; font-size: 13px; }
+    .design-value { color: #4a5568; }
+
+    /* CTA 카드 */
+    .cta-list { display: flex; flex-direction: column; gap: 10px; }
+    .cta-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8faff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #e8f0fe;
+      font-size: 14px;
+    }
+    .cta-item .q { font-size: 16px; }
+    .cta-item strong { color: #3b5bdb; font-weight: 600; }
+
+    /* 회사 정보 */
+    .info-row {
+      display: flex;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 14px;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-label { font-weight: 600; min-width: 110px; color: #748394; font-size: 13px; }
+    .info-value { color: #1e2a3a; }
+
+    /* 총평 */
+    .summary-card {
+      background: linear-gradient(135deg, #f8faff 0%, #eef2ff 100%);
+      border: 1.5px solid #c7d2fe;
+      grid-column: 1 / -1;
+    }
+    .summary-card p { font-size: 15px; color: #374151; }
+    .score-row {
+      display: flex;
+      gap: 16px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .score-item {
+      flex: 1;
+      min-width: 120px;
+      text-align: center;
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px 10px;
+      border: 1px solid #e0e7ff;
+    }
+    .score-item .score {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #3b5bdb;
+    }
+    .score-item .score-label {
+      font-size: 12px;
+      color: #748394;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 700px) {
+      .grid.two, .pros-cons-grid { grid-template-columns: 1fr; }
+      .stat-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+<nav class="tab-nav">
+  <a href="dashboard.html">🤖 대시보드</a>
+  <a href="meeting-result.html">📝 회의록</a>
+  <a href="chart.html">📊 매출 현황</a>
+  <a href="diagram.svg">🔄 업무 프로세스</a>
+  <a href="report.html" class="active">🔍 사이트 분석</a>
+</nav>
+<div class="page-body">
+
+<!-- 헤더 -->
+<div class="report-header">
+  <div class="badge">사이트 분석 리포트</div>
+  <h1>SubTrackr 분석</h1>
+  <div class="url"><a href="https://www.subtrac.kr/" target="_blank">www.subtrac.kr</a></div>
+  <div class="meta">
+    <span>📅 분석일: 2026년 6월</span>
+    <span>🏢 운영사: 주식회사 헬로브이알</span>
+    <span>🆓 무료 서비스 (광고 기반)</span>
+    <span>🤖 AI 기반 구독 관리</span>
+  </div>
+</div>
+
+<!-- 1. 서비스 개요 -->
+<div class="section-title">서비스 개요</div>
+<div class="grid">
+  <div class="card intro-card">
+    <div class="card-header">
+      <div class="card-icon" style="background:rgba(255,255,255,0.2)">📱</div>
+      <h2>SubTrackr — 은행 연동 없이 구독을 한눈에</h2>
+    </div>
+    <p class="desc">영수증이나 스크린샷 한 장을 올리면 AI가 자동으로 구독 서비스를 감지·추적해주는 <strong>무료 구독 관리 플랫폼</strong>입니다. 은행 계정 연동 없이도 사용 가능하며, 데이터는 기기에 로컬 저장되어 개인정보 유출 걱정이 없습니다. 주식회사 헬로브이알(서울 마포구)이 운영하며 광고로 수익을 창출합니다.</p>
+    <div class="tags">
+      <span class="tag">AI 자동 감지</span>
+      <span class="tag">은행 연동 불필요</span>
+      <span class="tag">130+ 서비스 지원</span>
+      <span class="tag">11개 언어</span>
+      <span class="tag">완전 무료</span>
+      <span class="tag">로컬 저장</span>
+    </div>
+  </div>
+</div>
+
+<!-- 2. 핵심 수치 + 네비게이션 구조 -->
+<div class="section-title">사이트 구조</div>
+<div class="grid">
+  <div class="card theme-blue">
+    <div class="card-header">
+      <div class="card-icon">📊</div>
+      <h2>주요 수치</h2>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-item"><div class="val">130+</div><div class="lbl">지원 서비스</div></div>
+      <div class="stat-item"><div class="val">11개</div><div class="lbl">지원 언어</div></div>
+      <div class="stat-item"><div class="val">10회</div><div class="lbl">무료 AI 감지/일</div></div>
+      <div class="stat-item"><div class="val">9개</div><div class="lbl">구독 카테고리</div></div>
+      <div class="stat-item"><div class="val">무료</div><div class="lbl">서비스 요금</div></div>
+      <div class="stat-item"><div class="val">JSON/<br>CSV</div><div class="lbl">백업 형식</div></div>
+    </div>
+  </div>
+
+  <div class="card theme-purple">
+    <div class="card-header">
+      <div class="card-icon">🗂️</div>
+      <h2>네비게이션 구조</h2>
+    </div>
+    <div class="nav-row">
+      <span class="nav-tag primary">헤더</span>
+      <span>로그인 — 기존 사용자 접근</span>
+    </div>
+    <div class="nav-row">
+      <span class="nav-tag primary">헤더</span>
+      <span>블로그 — 절약 팁·서비스 비교 콘텐츠</span>
+    </div>
+    <div class="nav-row">
+      <span class="nav-tag cta">메인 CTA</span>
+      <span>지금 바로 시작해보세요 (히어로)</span>
+    </div>
+    <div class="nav-row">
+      <span class="nav-tag secondary">기능 탭</span>
+      <span>내 구독 / 캘린더 / AI 감지 / 빠른 추가</span>
+    </div>
+    <div class="nav-row">
+      <span class="nav-tag secondary">설정</span>
+      <span>계정·카드 / 백업 및 복원</span>
+    </div>
+    <div class="nav-row">
+      <span class="nav-tag primary">푸터</span>
+      <span>이용약관 · 개인정보처리방침 · 환불정책</span>
+    </div>
+  </div>
+
+  <div class="card theme-teal">
+    <div class="card-header">
+      <div class="card-icon">📂</div>
+      <h2>구독 카테고리</h2>
+    </div>
+    <ul class="feature-list">
+      <li><span class="icon">🎬</span><div><div class="name">엔터테인먼트</div><div class="desc">Netflix, Disney+, YouTube Premium 등</div></div></li>
+      <li><span class="icon">🎵</span><div><div class="name">음악</div><div class="desc">Spotify, Apple Music 등</div></div></li>
+      <li><span class="icon">⚙️</span><div><div class="name">생산성</div><div class="desc">업무·문서 툴</div></div></li>
+      <li><span class="icon">🤖</span><div><div class="name">AI/도구</div><div class="desc">ChatGPT, Claude 등 AI 서비스</div></div></li>
+      <li><span class="icon">☁️</span><div><div class="name">클라우드</div><div class="desc">iCloud+, Google One 등</div></div></li>
+      <li><span class="icon">💻</span><div><div class="name">개발 · 쇼핑 · 기타</div><div class="desc">개발 툴, 커머스 멤버십 등</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<!-- 3. 주요 기능 -->
+<div class="section-title">주요 기능</div>
+<div class="grid">
+  <div class="card theme-blue">
+    <div class="card-header">
+      <div class="card-icon">🤖</div>
+      <h2>AI 자동 감지</h2>
+    </div>
+    <ul class="feature-list">
+      <li><span class="icon">📸</span><div><div class="name">스크린샷·영수증 업로드</div><div class="desc">이미지 한 장으로 구독 서비스 자동 탐지</div></div></li>
+      <li><span class="icon">🆓</span><div><div class="name">무료 10회/일</div><div class="desc">가입 없이도 하루 10회 AI 감지 사용 가능</div></div></li>
+      <li><span class="icon">🌍</span><div><div class="name">전 세계 130+ 서비스</div><div class="desc">로컬 서비스·통화 포함 11개 언어 지원</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card theme-green">
+    <div class="card-header">
+      <div class="card-icon">📅</div>
+      <h2>대시보드 & 캘린더</h2>
+    </div>
+    <ul class="feature-list">
+      <li><span class="icon">💰</span><div><div class="name">월간 지출 요약</div><div class="desc">총 월간·연간 금액, 원화 환산 자동 표시</div></div></li>
+      <li><span class="icon">⏰</span><div><div class="name">D-Day 결제 알림</div><div class="desc">Netflix D-19, Spotify D-5 등 결제 임박 표시</div></div></li>
+      <li><span class="icon">💡</span><div><div class="name">절약 팁 제안</div><div class="desc">연간 결제 전환 시 약 ₩15,764/월 절약 안내</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card theme-orange">
+    <div class="card-header">
+      <div class="card-icon">⚡</div>
+      <h2>빠른 추가 & 관리</h2>
+    </div>
+    <ul class="feature-list">
+      <li><span class="icon">🔘</span><div><div class="name">원터치 인기 서비스 추가</div><div class="desc">Netflix, YouTube Premium, Disney+, Apple TV+ 등 바로 등록</div></div></li>
+      <li><span class="icon">💳</span><div><div class="name">계정·카드 연결</div><div class="desc">결제 수단별 구독 분류 관리</div></div></li>
+      <li><span class="icon">💾</span><div><div class="name">JSON/CSV 백업·복원</div><div class="desc">데이터 내보내기·가져오기, 기존 데이터 병합 지원</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card theme-purple">
+    <div class="card-header">
+      <div class="card-icon">📝</div>
+      <h2>블로그 콘텐츠 전략</h2>
+    </div>
+    <ul class="feature-list">
+      <li><span class="icon">💡</span><div><div class="name">절약 팁 가이드</div><div class="desc">"구독료 줄이는 7가지 방법" 등 실용 콘텐츠</div></div></li>
+      <li><span class="icon">🔍</span><div><div class="name">서비스 해지 가이드</div><div class="desc">"넷플릭스 해지 방법 (2026)" 등 검색 유입 콘텐츠</div></div></li>
+      <li><span class="icon">📊</span><div><div class="name">서비스 비교 콘텐츠</div><div class="desc">ChatGPT vs Claude, 스트리밍 비교 등 결정 보조</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<!-- 4. 디자인 분석 -->
+<div class="section-title">디자인 분석</div>
+<div class="grid">
+  <div class="card theme-teal">
+    <div class="card-header">
+      <div class="card-icon">🎨</div>
+      <h2>디자인 특징</h2>
+    </div>
+    <div class="design-row"><span class="design-label">UI 스타일</span><span class="design-value">모바일 우선 앱형 UI — 대시보드 카드 구조</span></div>
+    <div class="design-row"><span class="design-label">레이아웃</span><span class="design-value">단일 페이지 앱(SPA) 형태, 탭 기반 섹션 전환</span></div>
+    <div class="design-row"><span class="design-label">인터랙션</span><span class="design-value">히어로 데모 → 등록 유도 플로우, 데모 건너뛰기 옵션 제공</span></div>
+    <div class="design-row"><span class="design-label">서비스 아이콘</span><span class="design-value">Netflix, Spotify 등 공식 로고 이미지 활용</span></div>
+    <div class="design-row"><span class="design-label">언어 혼용</span><span class="design-value">브랜드명은 영문(SubTrackr), UI는 한국어</span></div>
+    <div class="design-row"><span class="design-label">반응형</span><span class="design-value">모바일 뷰포트(1536×826) 최적화 레이아웃</span></div>
+  </div>
+
+  <div class="card theme-green">
+    <div class="card-header">
+      <div class="card-icon">📣</div>
+      <h2>주요 CTA 문구</h2>
+    </div>
+    <div class="cta-list">
+      <div class="cta-item"><span class="q">🎯</span><div><strong>"은행 연동 없이. 가입 없이. 바로 시작."</strong><div style="font-size:12px;color:#748394;margin-top:2px">히어로 섹션 핵심 메시지 — 진입 장벽 제거 강조</div></div></div>
+      <div class="cta-item"><span class="q">✨</span><div><strong>"스크린샷 한 장이면 충분합니다"</strong><div style="font-size:12px;color:#748394;margin-top:2px">AI 기능의 쉬운 사용성 전달</div></div></div>
+      <div class="cta-item"><span class="q">🚀</span><div><strong>"지금 바로 시작해보세요"</strong><div style="font-size:12px;color:#748394;margin-top:2px">메인 CTA 버튼</div></div></div>
+      <div class="cta-item"><span class="q">🤖</span><div><strong>"AI로 감지해보기"</strong><div style="font-size:12px;color:#748394;margin-top:2px">핵심 기능 직접 체험 유도</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 5. 잘한 점 / 개선점 -->
+<div class="section-title">잘한 점 / 개선점</div>
+<div class="pros-cons-grid">
+  <div class="card pros-card">
+    <div class="card-header">
+      <div class="card-icon" style="background:#dcfce7">✅</div>
+      <h2>잘한 점 (강점)</h2>
+    </div>
+    <ul class="eval-list">
+      <li>
+        <div class="dot">1</div>
+        <div class="text"><strong>명확한 USP — "은행 연동 없이"</strong><span>개인정보 우려를 제거하는 핵심 메시지를 히어로에 전면 배치. 타 서비스 대비 차별화 포인트가 명확.</span></div>
+      </li>
+      <li>
+        <div class="dot">2</div>
+        <div class="text"><strong>진입 장벽 최소화</strong><span>가입 없이 바로 사용 가능 + 무료 + AI 감지 10회 제공. 첫 경험 허들이 낮아 유입→전환 흐름이 자연스럽다.</span></div>
+      </li>
+      <li>
+        <div class="dot">3</div>
+        <div class="text"><strong>AI 기능으로 '귀찮음' 해소</strong><span>스크린샷 업로드만으로 구독 자동 탐지. 수동 입력 피로를 AI로 해결한 핵심 기능 차별화.</span></div>
+      </li>
+      <li>
+        <div class="dot">4</div>
+        <div class="text"><strong>개인정보 보호 설계</strong><span>데이터를 서버가 아닌 기기에 저장. 로컬 스토리지 방식으로 신뢰도를 높임.</span></div>
+      </li>
+      <li>
+        <div class="dot">5</div>
+        <div class="text"><strong>SEO 블로그 콘텐츠 전략</strong><span>"넷플릭스 해지 방법", "ChatGPT vs Claude" 등 검색 수요가 높은 키워드로 유기적 유입 창출.</span></div>
+      </li>
+      <li>
+        <div class="dot">6</div>
+        <div class="text"><strong>D-Day 기반 결제 알림 UX</strong><span>단순 목록이 아닌 "D-19, D-5" 형식으로 긴박감과 유용성을 동시에 제공. 실질적인 리텐션 동인.</span></div>
+      </li>
+      <li>
+        <div class="dot">7</div>
+        <div class="text"><strong>절약 팁 자동 제안</strong><span>연간 결제 전환 시 절약 금액을 구체적 수치(~₩15,764/월)로 노출. 행동 유도가 데이터 기반.</span></div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="card cons-card">
+    <div class="card-header">
+      <div class="card-icon" style="background:#fef9c3">⚠️</div>
+      <h2>개선점 (제언)</h2>
+    </div>
+    <ul class="eval-list">
+      <li>
+        <div class="dot">1</div>
+        <div class="text"><strong>"가입 없이"와 로그인 버튼의 충돌</strong><span>히어로에서 "가입 없이 바로 시작"을 강조하면서 헤더에 로그인 버튼이 존재. 신규 방문자에게 혼란을 줄 수 있어 온보딩 플로우를 명확히 분리할 필요.</span></div>
+      </li>
+      <li>
+        <div class="dot">2</div>
+        <div class="text"><strong>네비게이션 항목 부족</strong><span>헤더에 "로그인"과 "블로그"만 있어 기능 소개·FAQ·가격 정책 등 탐색이 불가. 랜딩에서 기능을 확인하기 어려운 신규 유저 이탈 위험.</span></div>
+      </li>
+      <li>
+        <div class="dot">3</div>
+        <div class="text"><strong>멀티 디바이스 동기화 정책 불명확</strong><span>데이터 로컬 저장이 강점이지만, 기기를 바꾸거나 여러 기기 사용 시 동기화 방법이 안내되지 않음. 장기 사용자 이탈 요인.</span></div>
+      </li>
+      <li>
+        <div class="dot">4</div>
+        <div class="text"><strong>광고 기반 모델 노출 방식 미흡</strong><span>"광고로 운영"이라고 명시하나 실제 광고 노출 영역·빈도에 대한 사전 안내 없음. 서비스 신뢰도에 영향 가능.</span></div>
+      </li>
+      <li>
+        <div class="dot">5</div>
+        <div class="text"><strong>About/회사 소개 페이지 부재</strong><span>회사 정보가 푸터 텍스트에만 존재. 신뢰도가 중요한 개인정보·금융 인접 서비스에서 회사 소개 페이지는 필수.</span></div>
+      </li>
+      <li>
+        <div class="dot">6</div>
+        <div class="text"><strong>AI 감지 한도(10회/일) 안내 타이밍</strong><span>사용 전에 한도를 명시하지 않아 한도 초과 시 사용자 불만 가능. 온보딩 단계에서 명확한 사전 고지 권장.</span></div>
+      </li>
+      <li>
+        <div class="dot">7</div>
+        <div class="text"><strong>소셜 프루프 요소 없음</strong><span>사용자 후기, 별점, 사용자 수 등 신뢰 지표가 없음. 구독 데이터를 다루는 서비스 특성상 사회적 증거 요소 추가가 전환율 개선에 기여.</span></div>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<!-- 6. 회사 정보 -->
+<div class="section-title">회사 정보</div>
+<div class="grid">
+  <div class="card theme-blue">
+    <div class="card-header">
+      <div class="card-icon">🏢</div>
+      <h2>운영사 정보</h2>
+    </div>
+    <div class="info-row"><span class="info-label">회사명</span><span class="info-value">주식회사 헬로브이알 (HelloVR)</span></div>
+    <div class="info-row"><span class="info-label">대표</span><span class="info-value">서만호</span></div>
+    <div class="info-row"><span class="info-label">사업자번호</span><span class="info-value">202-81-65573</span></div>
+    <div class="info-row"><span class="info-label">주소</span><span class="info-value">서울시 마포구 월드컵북로 396, 누리꿈스퀘어 연구개발타워 6층</span></div>
+    <div class="info-row"><span class="info-label">이메일</span><span class="info-value">contact@hellovr.kr</span></div>
+    <div class="info-row"><span class="info-label">수익 모델</span><span class="info-value">무료 + 광고 (모든 기능 무료)</span></div>
+    <div class="info-row"><span class="info-label">법적 문서</span><span class="info-value">이용약관 · 개인정보처리방침 · 환불정책</span></div>
+  </div>
+
+  <!-- 총평 -->
+  <div class="card summary-card">
+    <div class="card-header">
+      <div class="card-icon" style="background:#e0e7ff">⭐</div>
+      <h2>종합 평가</h2>
+    </div>
+    <p>SubTrackr는 <strong>"은행 연동 없이, 가입 없이"</strong>라는 명확한 포지셔닝과 AI 자동 감지 기능으로 구독 관리 서비스의 핵심 진입 장벽을 효과적으로 제거한 서비스입니다. 특히 개인정보 보호를 전면에 내세운 로컬 저장 방식과 SEO 블로그 콘텐츠 전략은 경쟁력 있는 선택입니다. 다만 멀티 디바이스 동기화, 소셜 프루프 부재, 온보딩 메시지 불일치 등을 개선한다면 장기 사용자 리텐션과 신뢰도를 더 높일 수 있습니다.</p>
+    <div class="score-row">
+      <div class="score-item"><div class="score">4.0</div><div class="score-label">USP 명확성</div></div>
+      <div class="score-item"><div class="score">4.2</div><div class="score-label">핵심 기능</div></div>
+      <div class="score-item"><div class="score">3.5</div><div class="score-label">UX·네비</div></div>
+      <div class="score-item"><div class="score">3.8</div><div class="score-label">신뢰도</div></div>
+      <div class="score-item"><div class="score">4.1</div><div class="score-label">콘텐츠 전략</div></div>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>
