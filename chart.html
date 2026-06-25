@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>매출 차트</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f7f4;
+      color: #1a3a2a;
+      padding: 32px;
+    }
+    h1 {
+      text-align: center;
+      font-size: 1.6rem;
+      color: #1b5e3b;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      text-align: center;
+      color: #4a8c6a;
+      font-size: 0.9rem;
+      margin-bottom: 36px;
+    }
+    .chart-section {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 2px 12px rgba(27,94,59,0.08);
+      padding: 28px 32px;
+      margin-bottom: 28px;
+    }
+    .chart-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #1b5e3b;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #d0ede0;
+    }
+    svg { display: block; overflow: visible; }
+    .axis-label { font-size: 11px; fill: #6b8f7a; }
+    .grid-line { stroke: #e8f5ee; stroke-width: 1; }
+    .tick-label { font-size: 11px; fill: #4a8c6a; }
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #2d6a4a; }
+    .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+    .legend-rect { width: 14px; height: 12px; border-radius: 2px; }
+    .tooltip {
+      position: fixed;
+      background: #1b5e3b;
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      pointer-events: none;
+      display: none;
+      z-index: 100;
+      white-space: nowrap;
+    }
+    /* ── 탭 내비게이션 ── */
+    .tab-nav {
+      background: #fff;
+      border-bottom: 1px solid #d0ede0;
+      padding: 0 32px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      margin: -32px -32px 32px;
+    }
+    .tab-nav::-webkit-scrollbar { display: none; }
+    .tab-nav a {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 16px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #6b7280;
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .tab-nav a:hover { color: #1b5e3b; background: #f0f7f4; border-radius: 6px 6px 0 0; }
+    .tab-nav a.active { color: #1b5e3b; border-bottom-color: #1b5e3b; }
+  </style>
+</head>
+<body>
+<nav class="tab-nav">
+  <a href="dashboard.html">🤖 대시보드</a>
+  <a href="meeting-result.html">📝 회의록</a>
+  <a href="chart.html" class="active">📊 매출 현황</a>
+  <a href="diagram.svg">🔄 업무 프로세스</a>
+  <a href="report.html">🔍 사이트 분석</a>
+</nav>
+
+<h1>매출 현황 대시보드</h1>
+<p class="subtitle">2026년 1~2월 매출 분석</p>
+
+<div class="chart-section">
+  <div class="chart-title">월별 매출 추이 (선 그래프)</div>
+  <svg id="lineChart" width="100%" viewBox="0 0 760 300"></svg>
+  <div class="legend" id="lineLegend"></div>
+</div>
+
+<div class="chart-section">
+  <div class="chart-title">제품별 매출 비교 (막대 그래프)</div>
+  <svg id="barChart" width="100%" viewBox="0 0 760 320"></svg>
+  <div class="legend" id="barLegend"></div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const raw = [
+  ["2026-01-05","무선 이어폰","전자기기",45,89000,4005000],
+  ["2026-01-05","보조배터리","전자기기",32,35000,1120000],
+  ["2026-01-05","텀블러","생활용품",78,25000,1950000],
+  ["2026-01-08","무선 이어폰","전자기기",52,89000,4628000],
+  ["2026-01-08","블루투스 스피커","전자기기",18,120000,2160000],
+  ["2026-01-08","텀블러","생활용품",65,25000,1625000],
+  ["2026-01-12","보조배터리","전자기기",41,35000,1435000],
+  ["2026-01-12","무선 충전기","전자기기",29,45000,1305000],
+  ["2026-01-12","에코백","생활용품",93,15000,1395000],
+  ["2026-01-15","무선 이어폰","전자기기",38,89000,3382000],
+  ["2026-01-15","블루투스 스피커","전자기기",22,120000,2640000],
+  ["2026-01-15","텀블러","생활용품",84,25000,2100000],
+  ["2026-01-19","보조배터리","전자기기",55,35000,1925000],
+  ["2026-01-19","에코백","생활용품",110,15000,1650000],
+  ["2026-01-19","무선 충전기","전자기기",33,45000,1485000],
+  ["2026-01-22","무선 이어폰","전자기기",61,89000,5429000],
+  ["2026-01-22","텀블러","생활용품",72,25000,1800000],
+  ["2026-01-22","블루투스 스피커","전자기기",15,120000,1800000],
+  ["2026-01-26","보조배터리","전자기기",48,35000,1680000],
+  ["2026-01-26","에코백","생활용품",88,15000,1320000],
+  ["2026-01-26","무선 충전기","전자기기",37,45000,1665000],
+  ["2026-02-01","무선 이어폰","전자기기",70,89000,6230000],
+  ["2026-02-01","텀블러","생활용품",95,25000,2375000],
+  ["2026-02-01","보조배터리","전자기기",43,35000,1505000],
+  ["2026-02-05","블루투스 스피커","전자기기",25,120000,3000000],
+  ["2026-02-05","에코백","생활용품",120,15000,1800000],
+  ["2026-02-05","무선 충전기","전자기기",31,45000,1395000],
+  ["2026-02-10","무선 이어폰","전자기기",58,89000,5162000],
+  ["2026-02-10","텀블러","생활용품",67,25000,1675000],
+  ["2026-02-10","보조배터리","전자기기",39,35000,1365000],
+];
+
+const fmt = n => n.toLocaleString('ko-KR');
+
+// 파란/초록 계열 팔레트
+const COLORS = {
+  "무선 이어폰":    "#1565c0",
+  "보조배터리":     "#2e7d32",
+  "텀블러":         "#00838f",
+  "블루투스 스피커":"#0277bd",
+  "에코백":         "#558b2f",
+  "무선 충전기":    "#00695c",
+};
+
+const MONTH_COLORS = { "1월": "#1976d2", "2월": "#2e7d32" };
+
+// ── 월별 집계 ──
+const monthMap = {};
+raw.forEach(([date,,,,, sales]) => {
+  const m = date.startsWith("2026-01") ? "1월" : "2월";
+  monthMap[m] = (monthMap[m] || 0) + sales;
+});
+const months = ["1월","2월"];
+const monthVals = months.map(m => monthMap[m]);
+
+// ── 제품별 집계 ──
+const prodMap = {};
+raw.forEach(([,prod,,,,sales]) => {
+  prodMap[prod] = (prodMap[prod] || 0) + sales;
+});
+const products = Object.keys(prodMap);
+const prodVals = products.map(p => prodMap[p]);
+
+// ── SVG helpers ──
+function svgEl(tag, attrs) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  Object.entries(attrs).forEach(([k,v]) => el.setAttribute(k, v));
+  return el;
+}
+
+const tooltip = document.getElementById('tooltip');
+function showTip(e, text) {
+  tooltip.style.display = 'block';
+  tooltip.textContent = text;
+  tooltip.style.left = (e.clientX + 14) + 'px';
+  tooltip.style.top  = (e.clientY - 28) + 'px';
+}
+function hideTip() { tooltip.style.display = 'none'; }
+
+// ══════════════════════════════════════════
+// 선 그래프 (월별 매출)
+// ══════════════════════════════════════════
+(function() {
+  const svg = document.getElementById('lineChart');
+  const W = 760, H = 300;
+  const pad = { top: 30, right: 40, bottom: 50, left: 80 };
+  const iW = W - pad.left - pad.right;
+  const iH = H - pad.top  - pad.bottom;
+
+  const maxVal = Math.max(...monthVals) * 1.2;
+  const yTicks = 5;
+
+  // grid & y-axis
+  for (let i = 0; i <= yTicks; i++) {
+    const yv = (maxVal / yTicks) * i;
+    const y  = pad.top + iH - (iH * i / yTicks);
+    svg.appendChild(svgEl('line', { x1: pad.left, y1: y, x2: pad.left+iW, y2: y, class: 'grid-line' }));
+    const t = svgEl('text', { x: pad.left-8, y: y+4, 'text-anchor':'end', class:'tick-label' });
+    t.textContent = fmt(Math.round(yv));
+    svg.appendChild(t);
+  }
+
+  // x-axis ticks & labels
+  months.forEach((m, i) => {
+    const x = pad.left + (iW / (months.length - 1)) * i;
+    svg.appendChild(svgEl('line', { x1:x, y1:pad.top, x2:x, y2:pad.top+iH, stroke:'#d0ede0', 'stroke-width':1 }));
+    const t = svgEl('text', { x, y: pad.top+iH+20, 'text-anchor':'middle', class:'tick-label' });
+    t.textContent = m;
+    svg.appendChild(t);
+  });
+
+  // axis lines
+  svg.appendChild(svgEl('line', { x1:pad.left, y1:pad.top, x2:pad.left, y2:pad.top+iH, stroke:'#4a8c6a', 'stroke-width':1.5 }));
+  svg.appendChild(svgEl('line', { x1:pad.left, y1:pad.top+iH, x2:pad.left+iW, y2:pad.top+iH, stroke:'#4a8c6a', 'stroke-width':1.5 }));
+
+  // axis label
+  const yl = svgEl('text', { x: 18, y: pad.top + iH/2, 'text-anchor':'middle', class:'axis-label', transform:`rotate(-90,18,${pad.top+iH/2})` });
+  yl.textContent = '매출액 (원)';
+  svg.appendChild(yl);
+
+  // line path
+  const pts = months.map((m,i) => {
+    const x = pad.left + (iW/(months.length-1))*i;
+    const y = pad.top + iH - (iH * monthVals[i] / maxVal);
+    return [x,y];
+  });
+
+  // area fill
+  const areaD = `M ${pts[0][0]},${pad.top+iH} ` +
+    pts.map(([x,y]) => `L ${x},${y}`).join(' ') +
+    ` L ${pts[pts.length-1][0]},${pad.top+iH} Z`;
+  svg.appendChild(svgEl('path', { d:areaD, fill:'#bbdefb', opacity:'0.4' }));
+
+  // line
+  const lineD = 'M ' + pts.map(([x,y])=>`${x},${y}`).join(' L ');
+  svg.appendChild(svgEl('path', { d:lineD, stroke:'#1565c0', 'stroke-width':2.5, fill:'none', 'stroke-linejoin':'round' }));
+
+  // dots
+  pts.forEach(([x,y], i) => {
+    const circle = svgEl('circle', { cx:x, cy:y, r:6, fill:'#1565c0', stroke:'#fff', 'stroke-width':2, style:'cursor:pointer' });
+    circle.addEventListener('mousemove', e => showTip(e, `${months[i]}: ${fmt(monthVals[i])}원`));
+    circle.addEventListener('mouseleave', hideTip);
+    svg.appendChild(circle);
+
+    // data label
+    const lbl = svgEl('text', { x, y:y-14, 'text-anchor':'middle', 'font-size':11, fill:'#1565c0', 'font-weight':600 });
+    lbl.textContent = fmt(monthVals[i]) + '원';
+    svg.appendChild(lbl);
+  });
+
+  // legend
+  const leg = document.getElementById('lineLegend');
+  months.forEach(m => {
+    const item = document.createElement('div');
+    item.className = 'legend-item';
+    item.innerHTML = `<div class="legend-dot" style="background:${MONTH_COLORS[m]}"></div><span>${m} 총 매출</span>`;
+    leg.appendChild(item);
+  });
+})();
+
+// ══════════════════════════════════════════
+// 막대 그래프 (제품별 매출)
+// ══════════════════════════════════════════
+(function() {
+  const svg = document.getElementById('barChart');
+  const W = 760, H = 320;
+  const pad = { top: 30, right: 40, bottom: 70, left: 80 };
+  const iW = W - pad.left - pad.right;
+  const iH = H - pad.top  - pad.bottom;
+
+  const maxVal = Math.max(...prodVals) * 1.2;
+  const yTicks = 5;
+  const barW = iW / products.length * 0.55;
+  const gap   = iW / products.length;
+
+  // grid & y-axis
+  for (let i = 0; i <= yTicks; i++) {
+    const yv = (maxVal / yTicks) * i;
+    const y  = pad.top + iH - (iH * i / yTicks);
+    svg.appendChild(svgEl('line', { x1:pad.left, y1:y, x2:pad.left+iW, y2:y, class:'grid-line' }));
+    const t = svgEl('text', { x:pad.left-8, y:y+4, 'text-anchor':'end', class:'tick-label' });
+    t.textContent = fmt(Math.round(yv));
+    svg.appendChild(t);
+  }
+
+  // axis lines
+  svg.appendChild(svgEl('line', { x1:pad.left, y1:pad.top, x2:pad.left, y2:pad.top+iH, stroke:'#4a8c6a', 'stroke-width':1.5 }));
+  svg.appendChild(svgEl('line', { x1:pad.left, y1:pad.top+iH, x2:pad.left+iW, y2:pad.top+iH, stroke:'#4a8c6a', 'stroke-width':1.5 }));
+
+  // axis label
+  const yl = svgEl('text', { x:18, y:pad.top+iH/2, 'text-anchor':'middle', class:'axis-label', transform:`rotate(-90,18,${pad.top+iH/2})` });
+  yl.textContent = '매출액 (원)';
+  svg.appendChild(yl);
+
+  // bars
+  products.forEach((prod, i) => {
+    const x   = pad.left + gap * i + gap/2 - barW/2;
+    const val = prodVals[i];
+    const barH = iH * val / maxVal;
+    const y    = pad.top + iH - barH;
+    const color = COLORS[prod] || '#2e7d32';
+
+    // bar with rounded top
+    const bar = svgEl('rect', {
+      x, y, width: barW, height: barH,
+      fill: color, rx: 4, ry: 4, style:'cursor:pointer'
+    });
+    bar.addEventListener('mousemove', e => showTip(e, `${prod}: ${fmt(val)}원`));
+    bar.addEventListener('mouseleave', hideTip);
+    svg.appendChild(bar);
+
+    // value label
+    const lbl = svgEl('text', { x: x+barW/2, y: y-6, 'text-anchor':'middle', 'font-size':10, fill: color, 'font-weight':600 });
+    lbl.textContent = fmt(val);
+    svg.appendChild(lbl);
+
+    // x-axis label (rotated)
+    const xt = svgEl('text', {
+      x: x+barW/2, y: pad.top+iH+16,
+      'text-anchor':'end', 'font-size':11, fill:'#4a8c6a',
+      transform: `rotate(-30, ${x+barW/2}, ${pad.top+iH+16})`
+    });
+    xt.textContent = prod;
+    svg.appendChild(xt);
+  });
+
+  // legend
+  const leg = document.getElementById('barLegend');
+  products.forEach(prod => {
+    const item = document.createElement('div');
+    item.className = 'legend-item';
+    item.innerHTML = `<div class="legend-rect" style="background:${COLORS[prod]||'#2e7d32'}"></div><span>${prod}</span>`;
+    leg.appendChild(item);
+  });
+})();
+</script>
+</body>
+</html>

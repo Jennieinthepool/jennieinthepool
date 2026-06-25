@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="200" viewBox="0 0 800 200">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 Z" fill="#adb5bd"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="200" fill="#f8f9fa" rx="12"/>
+
+  <!-- Arrows -->
+  <line x1="132" y1="100" x2="158" y2="100" stroke="#adb5bd" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="272" y1="100" x2="298" y2="100" stroke="#adb5bd" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="412" y1="100" x2="438" y2="100" stroke="#adb5bd" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="552" y1="100" x2="578" y2="100" stroke="#adb5bd" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 1: 기획 (pastel purple) -->
+  <rect x="20" y="62" width="112" height="76" rx="14" fill="#e9d8fd" stroke="#c084fc" stroke-width="1.5"/>
+  <text x="76" y="92" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="22">📋</text>
+  <text x="76" y="118" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="15" font-weight="600" fill="#6b21a8">기획</text>
+
+  <!-- Step 2: 제작 (pastel blue) -->
+  <rect x="160" y="62" width="112" height="76" rx="14" fill="#bfdbfe" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="216" y="92" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="22">🔨</text>
+  <text x="216" y="118" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="15" font-weight="600" fill="#1d4ed8">제작</text>
+
+  <!-- Step 3: 검토 (pastel yellow) -->
+  <rect x="300" y="62" width="112" height="76" rx="14" fill="#fef9c3" stroke="#facc15" stroke-width="1.5"/>
+  <text x="356" y="92" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="22">🔍</text>
+  <text x="356" y="118" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="15" font-weight="600" fill="#92400e">검토</text>
+
+  <!-- Step 4: 배포 (pastel green) -->
+  <rect x="440" y="62" width="112" height="76" rx="14" fill="#bbf7d0" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="496" y="92" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="22">🚀</text>
+  <text x="496" y="118" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="15" font-weight="600" fill="#166534">배포</text>
+
+  <!-- Step 5: 분석 (pastel orange) -->
+  <rect x="580" y="62" width="112" height="76" rx="14" fill="#fed7aa" stroke="#fb923c" stroke-width="1.5"/>
+  <text x="636" y="92" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="22">📊</text>
+  <text x="636" y="118" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="15" font-weight="600" fill="#9a3412">분석</text>
+
+  <!-- Step numbers -->
+  <circle cx="20" cy="62" r="10" fill="#e9d8fd" stroke="#c084fc" stroke-width="1.5"/>
+  <text x="20" y="66" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#6b21a8">1</text>
+
+  <circle cx="160" cy="62" r="10" fill="#bfdbfe" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="160" y="66" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#1d4ed8">2</text>
+
+  <circle cx="300" cy="62" r="10" fill="#fef9c3" stroke="#facc15" stroke-width="1.5"/>
+  <text x="300" y="66" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#92400e">3</text>
+
+  <circle cx="440" cy="62" r="10" fill="#bbf7d0" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="440" y="66" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#166534">4</text>
+
+  <circle cx="580" cy="62" r="10" fill="#fed7aa" stroke="#fb923c" stroke-width="1.5"/>
+  <text x="580" y="66" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#9a3412">5</text>
+</svg>

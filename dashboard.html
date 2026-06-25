@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>김비서 대시보드</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      background: #f5f7fa;
+      color: #1a1a2e;
+    }
+    header {
+      background: #fff;
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      position: sticky; top: 0; z-index: 10;
+    }
+    header a {
+      color: #4f8ef7;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex; align-items: center; gap: 4px;
+    }
+    header a:hover { text-decoration: underline; }
+    header h1 { font-size: 1.2rem; font-weight: 800; color: #1a1a2e; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      padding: 28px 32px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    }
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex; align-items: center; gap: 8px;
+      color: #1a1a2e;
+    }
+
+    /* ── 1. 할 일 목록 ── */
+    .todo-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .todo-item:last-child { border-bottom: none; }
+    .todo-item input[type="checkbox"] {
+      width: 17px; height: 17px; margin-top: 2px; cursor: pointer;
+      accent-color: #4f8ef7;
+    }
+    .todo-text { flex: 1; }
+    .todo-text .title { font-size: 0.9rem; font-weight: 600; }
+    .todo-text .meta { font-size: 0.78rem; color: #999; margin-top: 2px; }
+    .todo-text .done .title { text-decoration: line-through; color: #aaa; }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .badge.high   { background: #fff0f0; color: #e03c3c; }
+    .badge.medium { background: #fff8e6; color: #e07c00; }
+    .badge.low    { background: #f0f4ff; color: #4f8ef7; }
+
+    /* ── 2. 주간 일정 ── */
+    .schedule-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    .schedule-table th {
+      background: #f5f7fa;
+      padding: 8px 10px;
+      text-align: left;
+      font-weight: 700;
+      color: #555;
+      border-radius: 6px;
+    }
+    .schedule-table td {
+      padding: 7px 10px;
+      vertical-align: top;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .schedule-table tr:last-child td { border-bottom: none; }
+    .schedule-table .day-label {
+      font-weight: 700;
+      color: #4f8ef7;
+      white-space: nowrap;
+    }
+    .event {
+      background: #eef3ff;
+      border-radius: 6px;
+      padding: 3px 7px;
+      margin-bottom: 4px;
+      font-size: 0.78rem;
+      color: #3a5cc7;
+    }
+    .event:last-child { margin-bottom: 0; }
+    .event .time { font-weight: 700; margin-right: 4px; }
+
+    /* ── 3. 프로젝트 진행률 ── */
+    .project-item { margin-bottom: 18px; }
+    .project-item:last-child { margin-bottom: 0; }
+    .project-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .project-name { font-size: 0.88rem; font-weight: 600; }
+    .project-meta { font-size: 0.78rem; color: #999; }
+    .progress-bar-wrap {
+      background: #f0f0f0;
+      border-radius: 20px;
+      height: 10px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      border-radius: 20px;
+      transition: width 0.6s ease;
+    }
+    .status-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-left: 8px;
+    }
+    .status-진행중 { background: #e6f4ff; color: #1677ff; }
+    .status-준비중 { background: #fff7e6; color: #fa8c16; }
+    .status-마무리 { background: #f6ffed; color: #52c41a; }
+    .status-기획중 { background: #f9f0ff; color: #722ed1; }
+
+    /* ── 4. 매출 요약 ── */
+    .sales-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .sales-card {
+      background: #f5f7fa;
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .sales-card .label { font-size: 0.78rem; color: #888; margin-bottom: 6px; }
+    .sales-card .value { font-size: 1.4rem; font-weight: 800; color: #1a1a2e; }
+    .sales-card .sub   { font-size: 0.75rem; color: #aaa; margin-top: 2px; }
+    .sales-card.accent { background: linear-gradient(135deg, #4f8ef7, #6c63ff); }
+    .sales-card.accent .label,
+    .sales-card.accent .value,
+    .sales-card.accent .sub { color: #fff; }
+
+    .category-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 0.85rem;
+    }
+    .category-row:last-child { border-bottom: none; }
+    .category-row .name { font-weight: 600; }
+    .category-row .amount { color: #4f8ef7; font-weight: 700; }
+
+    /* ── 탭 내비게이션 ── */
+    .tab-nav {
+      background: #fff;
+      border-bottom: 1px solid #eaecf0;
+      padding: 0 32px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .tab-nav::-webkit-scrollbar { display: none; }
+    .tab-nav a {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 16px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #6b7280;
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .tab-nav a:hover {
+      color: #4f8ef7;
+      background: #f5f7fa;
+      border-radius: 6px 6px 0 0;
+    }
+    .tab-nav a.active {
+      color: #4f8ef7;
+      border-bottom-color: #4f8ef7;
+    }
+
+    @media (max-width: 800px) {
+      .grid { grid-template-columns: 1fr; padding: 16px; }
+      .tab-nav { padding: 0 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="index.html">← 메인</a>
+  <h1>🤖 김비서 대시보드</h1>
+</header>
+
+<nav class="tab-nav">
+  <a href="dashboard.html" class="active">🤖 대시보드</a>
+  <a href="meeting-result.html">📝 회의록</a>
+  <a href="chart.html">📊 매출 현황</a>
+  <a href="diagram.svg">🔄 업무 프로세스</a>
+  <a href="report.html">🔍 사이트 분석</a>
+</nav>
+
+<div class="grid">
+
+  <!-- ① 할 일 목록 -->
+  <div class="card">
+    <h2>✅ 할 일 목록</h2>
+
+    <div class="todo-item">
+      <input type="checkbox">
+      <div class="todo-text">
+        <div class="title">파트너사 계약서 검토</div>
+        <div class="meta">정팀장 · 마감 3/11 · 운영</div>
+      </div>
+      <span class="badge high">높음</span>
+    </div>
+
+    <div class="todo-item">
+      <input type="checkbox">
+      <div class="title">3월 프로모션 기획안 작성</div>
+      <div class="meta">김대리 · 마감 3/12 · 마케팅</div>
+      <span class="badge high" style="margin-left:8px">높음</span>
+    </div>
+
+    <div class="todo-item">
+      <input type="checkbox">
+      <div class="todo-text">
+        <div class="title">고객 설문조사 결과 분석</div>
+        <div class="meta">정팀장 · 마감 3/13 · 리서치</div>
+      </div>
+      <span class="badge medium">보통</span>
+    </div>
+
+    <div class="todo-item">
+      <input type="checkbox">
+      <div class="todo-text">
+        <div class="title">인플루언서 미팅 일정 잡기</div>
+        <div class="meta">이과장 · 마감 3/14 · 마케팅</div>
+      </div>
+      <span class="badge high">높음</span>
+    </div>
+
+    <div class="todo-item">
+      <input type="checkbox">
+      <div class="todo-text">
+        <div class="title">영상 광고 3개 추가 제작</div>
+        <div class="meta">박사원 · 마감 3/14 · 콘텐츠</div>
+      </div>
+      <span class="badge medium">보통</span>
+    </div>
+
+    <div class="todo-item">
+      <input type="checkbox">
+      <div class="todo-text">
+        <div class="title">경쟁사 C사 캠페인 분석</div>
+        <div class="meta">박사원 · 마감 3/16 · 리서치</div>
+      </div>
+      <span class="badge medium">보통</span>
+    </div>
+
+    <div class="todo-item">
+      <input type="checkbox">
+      <div class="todo-text">
+        <div class="title">블로그 포스트 2건 작성</div>
+        <div class="meta">이과장 · 마감 3/18 · 콘텐츠</div>
+      </div>
+      <span class="badge low">낮음</span>
+    </div>
+
+    <div class="todo-item">
+      <input type="checkbox" checked>
+      <div class="todo-text" style="text-decoration:line-through;color:#aaa">
+        <div class="title">SNS 계정 주간 콘텐츠 업로드</div>
+        <div class="meta">김대리 · 완료</div>
+      </div>
+      <span class="badge low" style="opacity:0.5">완료</span>
+    </div>
+  </div>
+
+  <!-- ② 이번 주 일정 -->
+  <div class="card">
+    <h2>📅 이번 주 일정 <span style="font-size:0.8rem;color:#999;font-weight:400">3/10 – 3/14</span></h2>
+    <table class="schedule-table">
+      <tbody>
+        <tr>
+          <td class="day-label">월 3/10</td>
+          <td>
+            <div class="event"><span class="time">10:00</span>마케팅팀 주간회의</div>
+            <div class="event"><span class="time">14:00</span>신제품 런칭 킥오프 미팅</div>
+          </td>
+        </tr>
+        <tr>
+          <td class="day-label">화 3/11</td>
+          <td>
+            <div class="event"><span class="time">09:00</span>3월 프로모션 기획안 마감</div>
+            <div class="event"><span class="time">11:00</span>디자인팀 협업 미팅</div>
+            <div class="event"><span class="time">15:00</span>파트너사 계약서 검토</div>
+            <div class="event"><span class="time">19:00</span>클로드 코드 워크숍 참석</div>
+          </td>
+        </tr>
+        <tr>
+          <td class="day-label">수 3/12</td>
+          <td>
+            <div class="event"><span class="time">10:00</span>인플루언서 미팅</div>
+            <div class="event"><span class="time">14:00</span>고객 설문 결과 공유</div>
+            <div class="event"><span class="time">16:00</span>콘텐츠 편집 회의</div>
+          </td>
+        </tr>
+        <tr>
+          <td class="day-label">목 3/13</td>
+          <td>
+            <div class="event"><span class="time">09:30</span>영상 광고 촬영 (스튜디오)</div>
+            <div class="event"><span class="time">13:00</span>점심 미팅 — 광고 대행사</div>
+            <div class="event"><span class="time">15:00</span>SNS 콘텐츠 리뷰</div>
+          </td>
+        </tr>
+        <tr>
+          <td class="day-label">금 3/14</td>
+          <td>
+            <div class="event"><span class="time">10:00</span>유튜브 채널 리뉴얼 최종 검토</div>
+            <div class="event"><span class="time">14:00</span>주간 성과 리뷰</div>
+            <div class="event"><span class="time">16:00</span>다음 주 콘텐츠 캘린더 확정</div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ③ 프로젝트 진행률 -->
+  <div class="card">
+    <h2>📈 프로젝트 진행률</h2>
+
+    <div class="project-item">
+      <div class="project-header">
+        <span class="project-name">봄맞이 프로모션 <span class="status-tag status-진행중">진행중</span></span>
+        <span class="project-meta">65% · 김대리</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" style="width:65%;background:linear-gradient(90deg,#4f8ef7,#6c63ff)"></div>
+      </div>
+    </div>
+
+    <div class="project-item">
+      <div class="project-header">
+        <span class="project-name">유튜브 채널 리뉴얼 <span class="status-tag status-마무리">마무리</span></span>
+        <span class="project-meta">80% · 박사원</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" style="width:80%;background:linear-gradient(90deg,#52c41a,#95de64)"></div>
+      </div>
+    </div>
+
+    <div class="project-item">
+      <div class="project-header">
+        <span class="project-name">홈페이지 리뉴얼 <span class="status-tag status-진행중">진행중</span></span>
+        <span class="project-meta">45% · 이과장</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" style="width:45%;background:linear-gradient(90deg,#4f8ef7,#6c63ff)"></div>
+      </div>
+    </div>
+
+    <div class="project-item">
+      <div class="project-header">
+        <span class="project-name">인플루언서 협업 <span class="status-tag status-진행중">진행중</span></span>
+        <span class="project-meta">35% · 이과장</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" style="width:35%;background:linear-gradient(90deg,#4f8ef7,#6c63ff)"></div>
+      </div>
+    </div>
+
+    <div class="project-item">
+      <div class="project-header">
+        <span class="project-name">신제품 런칭 캠페인 <span class="status-tag status-준비중">준비중</span></span>
+        <span class="project-meta">20% · 정팀장</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" style="width:20%;background:linear-gradient(90deg,#fa8c16,#ffc53d)"></div>
+      </div>
+    </div>
+
+    <div class="project-item">
+      <div class="project-header">
+        <span class="project-name">고객 리텐션 프로그램 <span class="status-tag status-기획중">기획중</span></span>
+        <span class="project-meta">10% · 정팀장</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" style="width:10%;background:linear-gradient(90deg,#722ed1,#b37feb)"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ④ 매출 요약 -->
+  <div class="card">
+    <h2>💰 매출 요약</h2>
+
+    <div class="sales-cards">
+      <div class="sales-card accent">
+        <div class="label">총 매출 (1~2월)</div>
+        <div class="value">6,745만원</div>
+        <div class="sub">30건 거래</div>
+      </div>
+      <div class="sales-card">
+        <div class="label">전자기기</div>
+        <div class="value">4,917만원</div>
+        <div class="sub">전체의 72.9%</div>
+      </div>
+      <div class="sales-card">
+        <div class="label">생활용품</div>
+        <div class="value">1,827만원</div>
+        <div class="sub">전체의 27.1%</div>
+      </div>
+      <div class="sales-card">
+        <div class="label">최다 판매 제품</div>
+        <div class="value" style="font-size:1.1rem">무선 이어폰</div>
+        <div class="sub">총 3,286만원</div>
+      </div>
+    </div>
+
+    <div class="category-row">
+      <span class="name">🎧 무선 이어폰</span>
+      <span class="amount">3,286만원</span>
+    </div>
+    <div class="category-row">
+      <span class="name">🔊 블루투스 스피커</span>
+      <span class="amount">960만원</span>
+    </div>
+    <div class="category-row">
+      <span class="name">🔋 보조배터리</span>
+      <span class="amount">903만원</span>
+    </div>
+    <div class="category-row">
+      <span class="name">☕ 텀블러</span>
+      <span class="amount">1,050만원</span>
+    </div>
+    <div class="category-row">
+      <span class="name">⚡ 무선 충전기</span>
+      <span class="amount">585만원</span>
+    </div>
+    <div class="category-row">
+      <span class="name">👜 에코백</span>
+      <span class="amount">616만원</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
